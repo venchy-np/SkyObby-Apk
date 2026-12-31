@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sky Obby Parkour</string>
+    <string name="title_activity_main">Sky Obby Parkour</string>
+    <string name="package_name">com.skyobby.parkour</string>
+    <string name="custom_url_scheme">com.skyobby.parkour</string>
+</resources>

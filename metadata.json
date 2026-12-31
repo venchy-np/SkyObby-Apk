@@ -1,0 +1,8 @@
+{
+  "name": "Remix ObbyCraft 3D Parkour Builder",
+  "description": "Build and play polished blocky 3D parkour obstacle courses with responsive controls, checkpoints, and progressive stages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
