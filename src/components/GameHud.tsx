@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import { HudSnapshot, RedeemKind } from '../game/types';
 import { MostActiveCard } from './MostActiveCard';
 import { StreamCommandsList } from './StreamCommandsList';
@@ -7,13 +7,28 @@ interface GameHudProps {
   hud: HudSnapshot;
   showCommandsList?: boolean;
   enabledCommands?: RedeemKind[];
+  onDoubleTapStage?: () => void;
 }
 
 export const GameHud = memo(function GameHud({
   hud,
   showCommandsList = true,
   enabledCommands,
+  onDoubleTapStage,
 }: GameHudProps) {
+  const lastStageTapRef = useRef(0);
+
+  const handleStagePointerUp = () => {
+    if (!onDoubleTapStage) return;
+    const now = performance.now();
+    if (now - lastStageTapRef.current < 450) {
+      lastStageTapRef.current = 0;
+      onDoubleTapStage();
+      return;
+    }
+    lastStageTapRef.current = now;
+  };
+
   const activeBuffs: Array<{ id: string; label: string; secs: number; color: string }> = [];
   if (hud.speedBoostRemaining > 0) {
     activeBuffs.push({ id: 'speed', label: 'SPEED', secs: hud.speedBoostRemaining, color: '#06b6d4' });
@@ -38,7 +53,10 @@ export const GameHud = memo(function GameHud({
         {/* Top-Left: Stage card + clustered chat commands list + active buff timers */}
         <div className="flex flex-col items-start gap-2">
           <div
-            className="flex min-w-[148px] max-w-[196px] flex-col gap-1 rounded-xl border border-white/80 bg-[rgba(255,255,255,0.92)] px-3 py-1.5 text-[#13284d] shadow-[0_4px_14px_rgba(18,52,112,0.14)]"
+            onPointerUp={handleStagePointerUp}
+            className={`flex min-w-[148px] max-w-[196px] flex-col gap-1 rounded-xl border border-white/80 bg-[rgba(255,255,255,0.92)] px-3 py-1.5 text-[#13284d] shadow-[0_4px_14px_rgba(18,52,112,0.14)] select-none ${
+              onDoubleTapStage ? 'pointer-events-auto' : ''
+            }`}
             aria-label={`Stage ${hud.stage}: ${hud.stageName}`}
           >
             <div className="flex items-baseline justify-between gap-2">

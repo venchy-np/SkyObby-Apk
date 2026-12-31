@@ -100,6 +100,7 @@ export default function App() {
   const phaseRef = useRef(hud.phase);
   phaseRef.current = hud.phase;
   const [studioOverlayOpen, setStudioOverlayOpen] = useState(false);
+  const [cleanStreamOutput, setCleanStreamOutput] = useState(false);
   const [dockHidden, setDockHidden] = useState(false);
   const [customBgmUrl, setCustomBgmUrl] = useState<string | null>(null);
 
@@ -301,31 +302,34 @@ export default function App() {
             hud={hud}
             showCommandsList={config.showCommandsOverlay}
             enabledCommands={enabledCommands}
+            onDoubleTapStage={() => setStudioOverlayOpen(true)}
           />
-          {!dockHidden ? (
-            <PreviewRedeemDock
-              exclusiveLocked={hud.exclusiveEventLocked}
-              lockRemaining={Math.max(hud.eventCooldownRemaining, hud.activeEventRemaining)}
-              muted={hud.muted}
-              chatState={chatState}
-              onTriggerRedeem={handleTriggerRedeem}
-              onToggleMute={handleToggleMute}
-              onRestart={() => engineRef.current?.restartGame()}
-              onPause={() => engineRef.current?.pauseGame()}
-              onOpenStudio={() => setStudioOverlayOpen(true)}
-              onHideDock={() => setDockHidden(true)}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setDockHidden(false)}
-              aria-label="Show streamer controls"
-              title="Show Streamer Controls"
-              className="fixed right-3 bottom-3 z-20 flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-white/25 bg-[rgba(15,23,42,0.55)] px-2.5 text-[11px] font-bold text-white/80 opacity-35 transition-opacity hover:opacity-100"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Controls</span>
-            </button>
+          {!cleanStreamOutput && (
+            !dockHidden ? (
+              <PreviewRedeemDock
+                exclusiveLocked={hud.exclusiveEventLocked}
+                lockRemaining={Math.max(hud.eventCooldownRemaining, hud.activeEventRemaining)}
+                muted={hud.muted}
+                chatState={chatState}
+                onTriggerRedeem={handleTriggerRedeem}
+                onToggleMute={handleToggleMute}
+                onRestart={() => engineRef.current?.restartGame()}
+                onPause={() => engineRef.current?.pauseGame()}
+                onOpenStudio={() => setStudioOverlayOpen(true)}
+                onHideDock={() => setDockHidden(true)}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDockHidden(false)}
+                aria-label="Show streamer controls"
+                title="Show Streamer Controls"
+                className="fixed right-3 bottom-3 z-20 flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-white/25 bg-[rgba(15,23,42,0.55)] px-2.5 text-[11px] font-bold text-white/80 opacity-35 transition-opacity hover:opacity-100"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Controls</span>
+              </button>
+            )
           )}
           <RedeemSplash toast={hud.activeRedeemToast} />
         </>
@@ -351,7 +355,19 @@ export default function App() {
             chatLogs={chatLogs}
             authUser={authUser}
             customBgmUrl={customBgmUrl}
-            onClose={() => setStudioOverlayOpen(false)}
+            onClose={() => {
+              setCleanStreamOutput(false);
+              setDockHidden(false);
+              setStudioOverlayOpen(false);
+            }}
+            onStartCleanStream={() => {
+              setCleanStreamOutput(true);
+              setDockHidden(true);
+              setStudioOverlayOpen(false);
+              if (phaseRef.current === 'paused') {
+                engineRef.current?.resumeGame();
+              }
+            }}
             onUpdateConfig={handleUpdateConfig}
             onConnectChat={handleConnectChat}
             onDisconnectChat={handleDisconnectChat}

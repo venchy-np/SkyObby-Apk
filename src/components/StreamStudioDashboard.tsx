@@ -47,6 +47,7 @@ interface StreamStudioDashboardProps {
   authUser: { displayName?: string | null; email?: string | null } | null;
   customBgmUrl: string | null;
   onClose: () => void;
+  onStartCleanStream: () => void;
   onUpdateConfig: (updated: LiveStudioConfig) => void;
   onConnectChat: (cfg?: LiveStudioConfig) => Promise<void>;
   onDisconnectChat: () => void;
@@ -90,6 +91,7 @@ export function StreamStudioDashboard({
   authUser,
   customBgmUrl,
   onClose,
+  onStartCleanStream,
   onUpdateConfig,
   onConnectChat,
   onDisconnectChat,
@@ -257,7 +259,7 @@ export function StreamStudioDashboard({
     if (hasChatAuth && hasChatTarget && chatState !== 'polling') {
       await onConnectChat(config);
     }
-    onClose();
+    onStartCleanStream();
   };
 
   const handleSimulate = (kind: RedeemKind) => {
@@ -363,14 +365,14 @@ export function StreamStudioDashboard({
             className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-500"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
-            <span>{chatState === 'polling' ? 'Back to Game' : 'Start & Play'}</span>
+            <span>Start &amp; Play</span>
           </button>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close Live Chat Studio"
-            title="Back to Game"
+            title="Show Game & Controls"
             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-slate-700/70 bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -479,7 +481,7 @@ export function StreamStudioDashboard({
           {activeTab === 'chat' && (
             <>
               <div className="rounded-xl border border-sky-800/50 bg-sky-950/30 px-4 py-2.5 text-xs text-sky-200">
-                Go live with your streaming app (Prism Live, Streamlabs, Turnip, or YouTube), then connect your stream below. Viewer chat commands trigger events in-game with their <strong>@username</strong>.
+                Go live with your streaming app (Prism Live, Streamlabs, Turnip, or YouTube), then tap <strong>Start &amp; Play</strong> for clean stream output layout only. Double-tap the <strong>Stage</strong> badge (or press <strong>Esc</strong>) anytime to return here.
               </div>
 
               {/* Section A: Live Chat Target */}

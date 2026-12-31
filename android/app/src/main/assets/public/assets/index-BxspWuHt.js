@@ -12936,7 +12936,18 @@ function StreamCommandsList({ enabledKinds }) {
 	});
 }
 // src/components/GameHud.tsx
-var GameHud = import_react.memo(function GameHud({ hud, showCommandsList = true, enabledCommands }) {
+var GameHud = import_react.memo(function GameHud({ hud, showCommandsList = true, enabledCommands, onDoubleTapStage }) {
+	const lastStageTapRef = import_react.useRef(0);
+	const handleStagePointerUp = () => {
+		if (!onDoubleTapStage) return;
+		const now = performance.now();
+		if (now - lastStageTapRef.current < 450) {
+			lastStageTapRef.current = 0;
+			onDoubleTapStage();
+			return;
+		}
+		lastStageTapRef.current = now;
+	};
 	const activeBuffs = [];
 	if (hud.speedBoostRemaining > 0) activeBuffs.push({
 		id: "speed",
@@ -12976,7 +12987,8 @@ var GameHud = import_react.memo(function GameHud({ hud, showCommandsList = true,
 				className: "flex flex-col items-start gap-2",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex min-w-[148px] max-w-[196px] flex-col gap-1 rounded-xl border border-white/80 bg-[rgba(255,255,255,0.92)] px-3 py-1.5 text-[#13284d] shadow-[0_4px_14px_rgba(18,52,112,0.14)]",
+						onPointerUp: handleStagePointerUp,
+						className: `flex min-w-[148px] max-w-[196px] flex-col gap-1 rounded-xl border border-white/80 bg-[rgba(255,255,255,0.92)] px-3 py-1.5 text-[#13284d] shadow-[0_4px_14px_rgba(18,52,112,0.14)] select-none ${onDoubleTapStage ? "pointer-events-auto" : ""}`,
 						"aria-label": `Stage ${hud.stage}: ${hud.stageName}`,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-baseline justify-between gap-2",
@@ -24705,7 +24717,7 @@ var EVENT_TOGGLE_META = [
 		desc: "Iron Man flight for 5 seconds, then lands smoothly on a platform."
 	}
 ];
-function StreamStudioDashboard({ hud, config, chatState, chatStatusText, chatLogs, authUser, customBgmUrl, onClose, onUpdateConfig, onConnectChat, onDisconnectChat, onAuthUserChange, onCustomBgmChange, onSimulateTest }) {
+function StreamStudioDashboard({ hud, config, chatState, chatStatusText, chatLogs, authUser, customBgmUrl, onClose, onStartCleanStream, onUpdateConfig, onConnectChat, onDisconnectChat, onAuthUserChange, onCustomBgmChange, onSimulateTest }) {
 	const [activeTab, setActiveTab] = import_react.useState("chat");
 	const [showApiKey, setShowApiKey] = import_react.useState(false);
 	const [showOauthToken, setShowOauthToken] = import_react.useState(false);
@@ -24839,7 +24851,7 @@ function StreamStudioDashboard({ hud, config, chatState, chatStatusText, chatLog
 	};
 	const handleConnectAndPlay = async () => {
 		if (hasChatAuth && hasChatTarget && chatState !== "polling") await onConnectChat(config);
-		onClose();
+		onStartCleanStream();
 	};
 	const handleSimulate = (kind) => {
 		const user = testUsername.trim() || "Viewer";
@@ -24916,13 +24928,13 @@ function StreamStudioDashboard({ hud, config, chatState, chatStatusText, chatLog
 							type: "button",
 							onClick: handleConnectAndPlay,
 							className: "flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-500",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "h-3.5 w-3.5 fill-current" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: chatState === "polling" ? "Back to Game" : "Start & Play" })]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "h-3.5 w-3.5 fill-current" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Start & Play" })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: onClose,
 							"aria-label": "Close Live Chat Studio",
-							title: "Back to Game",
+							title: "Show Game & Controls",
 							className: "flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-slate-700/70 bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "h-4 w-4" })
 						})
@@ -24998,9 +25010,13 @@ function StreamStudioDashboard({ hud, config, chatState, chatStatusText, chatLog
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "rounded-xl border border-sky-800/50 bg-sky-950/30 px-4 py-2.5 text-xs text-sky-200",
 								children: [
-									"Go live with your streaming app (Prism Live, Streamlabs, Turnip, or YouTube), then connect your stream below. Viewer chat commands trigger events in-game with their ",
-									/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "@username" }),
-									"."
+									"Go live with your streaming app (Prism Live, Streamlabs, Turnip, or YouTube), then tap ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Start & Play" }),
+									" for clean stream output layout only. Double-tap the ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Stage" }),
+									" badge (or press ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Esc" }),
+									") anytime to return here."
 								]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
@@ -64995,6 +65011,7 @@ function App() {
 	const phaseRef = import_react.useRef(hud.phase);
 	phaseRef.current = hud.phase;
 	const [studioOverlayOpen, setStudioOverlayOpen] = import_react.useState(false);
+	const [cleanStreamOutput, setCleanStreamOutput] = import_react.useState(false);
 	const [dockHidden, setDockHidden] = import_react.useState(false);
 	const [customBgmUrl, setCustomBgmUrl] = import_react.useState(null);
 	const [authUser, setAuthUser] = import_react.useState(null);
@@ -65148,9 +65165,10 @@ function App() {
 				/* @__PURE__ */ import_jsx_runtime.jsx(GameHud, {
 					hud,
 					showCommandsList: config.showCommandsOverlay,
-					enabledCommands
+					enabledCommands,
+					onDoubleTapStage: () => setStudioOverlayOpen(true)
 				}),
-				!dockHidden ? /* @__PURE__ */ import_jsx_runtime.jsx(PreviewRedeemDock, {
+				!cleanStreamOutput && (!dockHidden ? /* @__PURE__ */ import_jsx_runtime.jsx(PreviewRedeemDock, {
 					exclusiveLocked: hud.exclusiveEventLocked,
 					lockRemaining: Math.max(hud.eventCooldownRemaining, hud.activeEventRemaining),
 					muted: hud.muted,
@@ -65168,7 +65186,7 @@ function App() {
 					title: "Show Streamer Controls",
 					className: "fixed right-3 bottom-3 z-20 flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-white/25 bg-[rgba(15,23,42,0.55)] px-2.5 text-[11px] font-bold text-white/80 opacity-35 transition-opacity hover:opacity-100",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(SlidersHorizontal, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Controls" })]
-				}),
+				})),
 				/* @__PURE__ */ import_jsx_runtime.jsx(RedeemSplash, { toast: hud.activeRedeemToast })
 			] }),
 			(hud.phase === "paused" || hud.phase === "gameover") && !studioOverlayOpen && /* @__PURE__ */ import_jsx_runtime.jsx(StatusModal, {
@@ -65186,7 +65204,17 @@ function App() {
 				chatLogs,
 				authUser,
 				customBgmUrl,
-				onClose: () => setStudioOverlayOpen(false),
+				onClose: () => {
+					setCleanStreamOutput(false);
+					setDockHidden(false);
+					setStudioOverlayOpen(false);
+				},
+				onStartCleanStream: () => {
+					setCleanStreamOutput(true);
+					setDockHidden(true);
+					setStudioOverlayOpen(false);
+					if (phaseRef.current === "paused") engineRef.current?.resumeGame();
+				},
 				onUpdateConfig: handleUpdateConfig,
 				onConnectChat: handleConnectChat,
 				onDisconnectChat: handleDisconnectChat,
